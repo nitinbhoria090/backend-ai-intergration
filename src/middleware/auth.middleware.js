@@ -12,11 +12,10 @@ async function authMiddleware (req, res, next) {
   try {
      const decoded = jwt.verify(token, process.env.SECRET_KEY)
      const user = await userModel.findOne({
-        _id: decoded.id
+        _id: decoded.userId
      })
      req.user = user;
      next();
-     
 
   } catch (error) {
     return res.status(401).json({

@@ -10,6 +10,8 @@ const postSchema = new mongoose.Schema({
         ref: 'User'
     }
 
+}, {
+  timestamps: true,
 })
 
 const postModel = mongoose.model('post', postSchema);

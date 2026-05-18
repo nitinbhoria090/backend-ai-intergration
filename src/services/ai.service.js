@@ -1,35 +1,47 @@
-const dotenv = require("dotenv");
-const { GoogleGenAI } = require("@google/genai");
 
-dotenv.config();
+const { GoogleGenAI } = require('@google/genai');
 
 const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
 });
 
-async function generateCaption(base64ImageFile) {
-  const contents = [
-    {
-      inlineData: {
-        mimeType: "image/jpeg",
-        data: base64ImageFile,
-      },
-    },
-    {
-      text: "Caption this image.",
-    },
-  ];
+const generateCaption = async (imageBase64) => {
+  try {
+    const response = await ai.models.generateContent({
+      model: 'gemini-2.5-flash',
+      contents: [
+        {
+          role: 'user',
+          parts: [
+            {
+  text: `Generate only one best Instagram caption for this image.
 
-  const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash",
-    contents: contents,
-    config: {
-      systemInstruction: `you are an expert in generating captions for images. you generate single caption for that imagee. your caption should be short and concise. you use hastags and emojis in the caption.`
+Rules:
+- Return only one caption.
+- Do not give multiple options.
+- Do not add headings like "Option 1".
+- Do not add explanation.
+- Do not add hashtags separately.
+- Keep it short, natural, and engaging.
+- Maximum 18 words.
+- Caption should feel ready to post on Instagram.`
+},
+            {
+              inlineData: {
+                mimeType: 'image/jpeg',
+                data: imageBase64,
+              },
+            },
+          ],
+        },
+      ],
+    });
 
-    }
-  });
+    return response.text;
+  } catch (error) {
+    console.log('Gemini error:', error.message);
+    return '✨ Capturing moments and turning them into memories.';
+  }
+};
 
-  return response.text;
-}
-
-module.exports = generateCaption;
+module.exports = { generateCaption };
